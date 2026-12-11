@@ -54,6 +54,8 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    // AppCompat theme: ComponentActivity + setContent crash on a bare platform theme.
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
@@ -82,10 +84,11 @@ dependencies {
 
     // OCR — bundled, 100% offline
     implementation(libs.mlkit.text.recognition) {
-        // ML Kit drags in Google's telemetry transport (datatransport/firebase).
-        // Excluding it keeps the APK offline-only and much smaller.
+        // Exclude only the telemetry backend, never com.google.firebase:
+        // ML Kit's MlKitInitProvider needs firebase-components (ComponentDiscovery)
+        // and the app crashes at launch without it.
+        // Network access is blocked by stripping the INTERNET permission in the manifest.
         exclude(group = "com.google.android.datatransport")
-        exclude(group = "com.google.firebase")
     }
 
     testImplementation(libs.junit)

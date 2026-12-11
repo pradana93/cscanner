@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.TextSnippet
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -79,6 +80,15 @@ fun ReviewScreen(
                         Icon(Icons.Default.PictureAsPdf, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("PDF")
+                    }
+                    FilledTonalButton(
+                        onClick = onShare,
+                        enabled = pages.isNotEmpty() && !busy,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Bagikan")
                     }
                     FilledTonalButton(
                         onClick = onRunOcr,

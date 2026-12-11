@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.CScanner" parent="android:Theme.Material.NoActionBar">
+    <!-- Must derive from an AppCompat theme: ComponentActivity + Compose setContent
+         crashes at launch on a bare platform theme (android:Theme.Material.*). -->
+    <style name="Theme.CScanner" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@android:color/white</item>
     </style>
 </resources>
