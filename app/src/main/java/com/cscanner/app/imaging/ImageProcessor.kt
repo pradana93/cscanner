@@ -6,6 +6,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Rect
 import androidx.compose.ui.geometry.Offset
 import com.cscanner.app.data.PageFilter
 
@@ -65,13 +66,17 @@ object ImageProcessor {
         val output = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
 
-        // Map the source quad onto the output rectangle via a temporary matrix built
-        // from 3 correspondences (affine approximation), then fine-tune with a
-        // rect-to-rect draw of the bounding box.
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        val srcRect = android.graphics.RectF(minX, minY, maxX, maxY)
-        val dstRect = android.graphics.RectF(0f, 0f, outW.toFloat(), outH.toFloat())
-        canvas.drawBitmap(source, srcRect, dstRect, paint)
+        // Android's Canvas only supports affine transforms, so this crops the quad's
+        // bounding box straight into the output rect. A true projective warp needs a
+        // homography pass — see ImagingPlan.md.
+        val srcRect = Rect(
+            minX.toInt().coerceIn(0, source.width - 1),
+            minY.toInt().coerceIn(0, source.height - 1),
+            maxX.toInt().coerceIn(1, source.width),
+            maxY.toInt().coerceIn(1, source.height),
+        )
+        val dstRect = Rect(0, 0, outW, outH)
+        canvas.drawBitmap(source, srcRect, dstRect, null)
 
         return output
     }

@@ -28,3 +28,7 @@ release/
 *.keystore
 keystore.properties
 signing.properties
+
+# APK hasil build
+dist/
+.kotlin/

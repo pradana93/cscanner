@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No INTERNET permission: CScanner is fully offline by design. -->
+    <!-- No INTERNET permission: CScanner is fully offline by design.
+         ML Kit pulls in com.google.android.datatransport (telemetry), which
+         injects INTERNET + ACCESS_NETWORK_STATE via manifest merging. We strip
+         them explicitly so the final APK cannot reach the network at all. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <uses-permission android:name="android.permission.CAMERA" />
 

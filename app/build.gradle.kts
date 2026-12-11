@@ -81,7 +81,12 @@ dependencies {
     implementation(libs.androidx.exifinterface)
 
     // OCR — bundled, 100% offline
-    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition) {
+        // ML Kit drags in Google's telemetry transport (datatransport/firebase).
+        // Excluding it keeps the APK offline-only and much smaller.
+        exclude(group = "com.google.android.datatransport")
+        exclude(group = "com.google.firebase")
+    }
 
     testImplementation(libs.junit)
 }
