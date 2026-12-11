@@ -1,0 +1,30 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Gradle
+bin/
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Build output
+*.apk
+*.aab
+*.ap_
+*.dex
+output.json
+release/
+
+# Signing — jangan pernah commit
+*.jks
+*.keystore
+keystore.properties
+signing.properties

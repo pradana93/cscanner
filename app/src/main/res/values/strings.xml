@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CScanner</string>
+
+    <!-- Home -->
+    <string name="home_title">CScanner</string>
+    <string name="home_subtitle">Scan dokumen, 100%% offline</string>
+    <string name="action_camera_scan">Scan Dokumen</string>
+    <string name="action_import">Impor Gambar</string>
+    <string name="action_new_scan">Scan Baru</string>
+    <string name="action_open">Buka</string>
+    <string name="action_rename">Ubah Nama</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_export_pdf">Ekspor PDF</string>
+    <string name="empty_documents">Belum ada dokumen.\nTekan “Scan Dokumen” untuk memulai.</string>
+
+    <!-- Camera -->
+    <string name="capture">Ambil</string>
+    <string name="flash">Flash</string>
+    <string name="camera_permission_required">Izin kamera dibutuhkan untuk memindai dokumen.</string>
+    <string name="grant_permission">Beri Izin</string>
+
+    <!-- Crop / adjust -->
+    <string name="crop_title">Sesuaikan Sudut</string>
+    <string name="crop_hint">Geser 4 titik ke sudut dokumen</string>
+    <string name="auto_detect">Deteksi Otomatis</string>
+    <string name="rotate_left">Putar Kiri</string>
+
+    <!-- Filter -->
+    <string name="filter_title">Filter</string>
+    <string name="filter_original">Asli</string>
+    <string name="filter_magic">Magic Color</string>
+    <string name="filter_grayscale">Abu-abu</string>
+    <string name="filter_bw">Hitam Putih</string>
+    <string name="filter_enhance">Tingkatkan</string>
+
+    <!-- Pages / document -->
+    <string name="pages_title">Halaman</string>
+    <string name="add_page">Tambah Halaman</string>
+    <string name="page_of">%1$d dari %2$d</string>
+
+    <!-- OCR -->
+    <string name="ocr_title">Teks (OCR)</string>
+    <string name="ocr_running">Membaca teks…</string>
+    <string name="ocr_empty">Tidak ada teks terdeteksi.</string>
+    <string name="ocr_copy">Salin</string>
+    <string name="ocr_copied">Teks disalin</string>
+
+    <!-- Common -->
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="done">Selesai</string>
+    <string name="delete_confirm">Hapus dokumen ini?</string>
+    <string name="exported_ok">Tersimpan di %1$s</string>
+    <string name="export_failed">Gagal menyimpan</string>
+    <string name="processing">Memproses…</string>
+    <string name="ok">OK</string>
+</resources>

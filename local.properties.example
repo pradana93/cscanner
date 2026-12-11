@@ -1,0 +1,3 @@
+# Rename this file to `local.properties` and point sdk.dir at your Android SDK.
+# Android Studio fills this in automatically during the first sync.
+sdk.dir=C\:\\Users\\ADMIN\\AppData\\Local\\Android\\Sdk

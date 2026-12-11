@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CScanner — Preview UI</title>
+<style>
+  :root{
+    --ink:#0F172A; --ink2:#111C33; --ink3:#1E293B;
+    --sky:#38BDF8; --skydeep:#0EA5E9;
+    --paper:#F8FAFC; --muted:#94A3B8; --line:#1E293B;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 20px 64px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 20% -10%, #1e3a5f55, transparent), #0B1220;
+    color:var(--paper);
+  }
+  header{max-width:1180px;margin:0 auto 36px}
+  h1{margin:0 0 6px;font-size:30px;letter-spacing:-.5px}
+  h1 span{color:var(--sky)}
+  .sub{color:var(--muted);font-size:14px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{
+    font-size:12px;padding:6px 12px;border-radius:999px;
+    background:#ffffff0d;border:1px solid #ffffff14;color:#cbd5e1;
+  }
+  .row{
+    max-width:1180px;margin:0 auto;
+    display:flex;gap:26px;flex-wrap:wrap;justify-content:center;
+    align-items:flex-start;
+  }
+  .phone{
+    width:300px;flex:0 0 auto;
+    background:var(--ink);border-radius:34px;padding:10px;
+    box-shadow:0 30px 60px -20px #000c, 0 0 0 1px #ffffff12;
+  }
+  .screen{
+    border-radius:26px;overflow:hidden;height:600px;
+    display:flex;flex-direction:column;position:relative;
+    background:var(--ink);
+  }
+  .label{
+    text-align:center;font-size:12px;color:var(--muted);
+    margin-top:12px;letter-spacing:.5px;text-transform:uppercase;
+  }
+  .appbar{
+    padding:14px 16px;display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid #ffffff0a;flex:0 0 auto;
+  }
+  .appbar h2{margin:0;font-size:16px;font-weight:700}
+  .appbar .small{font-size:10px;color:var(--muted);font-weight:400}
+  .body{padding:14px 16px;overflow:hidden;flex:1;display:flex;flex-direction:column;gap:12px}
+  .banner{
+    background:#0EA5E922;border:1px solid #0EA5E944;color:#bae6fd;
+    font-size:11px;padding:10px 12px;border-radius:12px;line-height:1.45;
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .doc{background:var(--ink2);border-radius:14px;overflow:hidden;position:relative}
+  .doc .thumb{
+    aspect-ratio:.78;background:linear-gradient(160deg,#233752,#0f172a);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:#7c93b1;position:relative;
+  }
+  .doc .thumb .lines{position:absolute;inset:22% 18%;display:flex;flex-direction:column;gap:8px}
+  .doc .thumb .lines i{display:block;height:4px;background:#ffffff1f;border-radius:2px}
+  .doc .thumb .lines i:nth-child(2n){width:70%}
+  .doc .meta{padding:7px 9px;font-size:11px;color:#cbd5e1;display:flex;justify-content:space-between}
+  .count{
+    position:absolute;top:7px;right:7px;background:#00000099;color:#fff;
+    font-size:9px;padding:3px 7px;border-radius:6px;
+  }
+  .fab{
+    position:absolute;right:16px;bottom:18px;
+    background:var(--skydeep);color:#04121f;font-weight:700;font-size:13px;
+    padding:13px 20px;border-radius:16px;display:flex;gap:8px;align-items:center;
+    box-shadow:0 10px 24px -8px #0ea5e9cc;
+  }
+  /* camera */
+  .cam{flex:1;position:relative;background:
+      radial-gradient(600px 300px at 50% 40%, #334155, #0b1220 70%);overflow:hidden}
+  .frame{
+    position:absolute;inset:16% 12%;
+    border:2px solid var(--sky);
+    border-radius:14px;
+    box-shadow:0 0 0 9999px #00000066;
+  }
+  .corner{position:absolute;width:24px;height:24px;border:3px solid #fff;border-radius:3px}
+  .camtop{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+  .hint{background:#00000066;font-size:10px;padding:6px 11px;border-radius:8px;color:#e2e8f0}
+  .cambottom{
+    position:absolute;bottom:0;left:0;right:0;padding:20px 28px 26px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .shutter{
+    width:66px;height:66px;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 24px -6px #000a;color:#0F172A;font-size:22px;
+  }
+  .roundbtn{width:46px;height:46px;border-radius:50%;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-size:18px}
+  /* editor */
+  .editorwrap{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .page-mock{
+    width:74%;aspect-ratio:.75;background:#fff;position:relative;
+    transform:perspective(700px) rotateX(4deg) rotateY(-6deg);
+    box-shadow:0 20px 40px -10px #000;
+    display:flex;flex-direction:column;gap:9px;padding:22px 18px;
+  }
+  .page-mock i{display:block;height:5px;background:#94a3b8;border-radius:2px;opacity:.55}
+  .page-mock i:nth-child(3n){width:64%}
+  .page-mock i:nth-child(4n){width:82%}
+  .quad{position:absolute;inset:11% 8%;border:2.5px solid var(--sky);border-radius:4px;background:#38bdf814}
+  .quad b{
+    position:absolute;width:17px;height:17px;background:#fff;border:3px solid var(--skydeep);
+    border-radius:50%;
+  }
+  .quad b:nth-child(1){top:-9px;left:-9px}
+  .quad b:nth-child(2){top:-9px;right:-9px}
+  .quad b:nth-child(3){bottom:-9px;right:-9px}
+  .quad b:nth-child(4){bottom:-9px;left:-9px}
+  .filters{
+    flex:0 0 auto;border-top:1px solid #ffffff0f;padding:10px 12px;
+    display:flex;gap:7px;overflow:hidden;align-items:center;
+  }
+  .chip{font-size:11px;padding:7px 13px;border-radius:999px;background:#ffffff10;color:#cbd5e1;white-space:nowrap}
+  .chip.on{background:var(--skydeep);color:#04121f;font-weight:700}
+  .actions{display:flex;gap:7px;padding:0 12px 14px;flex:0 0 auto}
+  .btn{
+    flex:1;text-align:center;font-size:11.5px;padding:11px 6px;border-radius:11px;
+    background:#ffffff10;color:#e2e8f0;border:1px solid #ffffff18;
+  }
+  .btn.primary{background:var(--skydeep);color:#04121f;font-weight:700;border:0}
+  /* review */
+  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:9px;overflow:hidden}
+  .thumb2{
+    aspect-ratio:.72;border-radius:12px;background:#fff;position:relative;
+    display:flex;flex-direction:column;gap:5px;padding:10px 8px;
+  }
+  .thumb2 i{display:block;height:3px;background:#94a3b8;border-radius:2px;opacity:.6}
+  .thumb2 i:nth-child(2n){width:72%}
+  .thumb2 span{
+    position:absolute;bottom:5px;left:5px;background:#000000b3;color:#fff;
+    font-size:9px;padding:2px 6px;border-radius:4px;
+  }
+  .thumb2.dark{background:linear-gradient(160deg,#334155,#0f172a)}
+  footer{max-width:1180px;margin:48px auto 0;color:#64748b;font-size:12.5px;line-height:1.7}
+  footer code{background:#ffffff0d;padding:2px 6px;border-radius:5px;color:#93c5fd}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>C<span>Scanner</span> — Preview UI</h1>
+  <div class="sub">Mockup statis dari implementasi Jetpack Compose di repo ini.</div>
+  <div class="badges">
+    <span class="badge">🔒 Tanpa izin INTERNET</span>
+    <span class="badge">⚡ 100% offline</span>
+    <span class="badge">🚫 Tanpa iklan</span>
+    <span class="badge">Kotlin · Compose · CameraX</span>
+    <span class="badge">ML Kit OCR (bundled)</span>
+  </div>
+</header>
+
+<div class="row">
+
+  <!-- HOME -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="appbar">
+        <div>
+          <h2>CScanner</h2>
+          <div class="small">Scan dokumen, 100% offline</div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="banner">🔒 Tidak ada data yang diunggah. Semua proses di perangkat.</div>
+        <div class="grid">
+          <div class="doc">
+            <div class="thumb"><div class="lines"><i></i><i></i><i></i><i></i><i></i></div></div>
+            <span class="count">3 hal</span>
+            <div class="meta"><span>Kwitansi Maret</span></div>
+          </div>
+          <div class="doc">
+            <div class="thumb"><div class="lines"><i></i><i></i><i></i><i></i></div></div>
+            <div class="meta"><span>KTP</span></div>
+          </div>
+          <div class="doc">
+            <div class="thumb"><div class="lines"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <span class="count">5 hal</span>
+            <div class="meta"><span>Kontrak</span></div>
+          </div>
+          <div class="doc">
+            <div class="thumb"><div class="lines"><i></i><i></i><i></i></div></div>
+            <div class="meta"><span>Catatan</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="fab">▣ Scan Dokumen</div>
+    </div></div>
+    <div class="label">Home</div>
+  </div>
+
+  <!-- CAMERA -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="cam">
+        <div class="camtop">
+          <div class="roundbtn">←</div>
+          <div class="hint">Posisikan dokumen di dalam bingkai</div>
+          <div style="width:46px"></div>
+        </div>
+        <div class="frame">
+          <span class="corner" style="top:-3px;left:-3px;border-right:0;border-bottom:0"></span>
+          <span class="corner" style="top:-3px;right:-3px;border-left:0;border-bottom:0"></span>
+          <span class="corner" style="bottom:-3px;left:-3px;border-right:0;border-top:0"></span>
+          <span class="corner" style="bottom:-3px;right:-3px;border-left:0;border-top:0"></span>
+        </div>
+        <div class="cambottom">
+          <div class="roundbtn">🖼</div>
+          <div class="shutter">📷</div>
+          <div style="width:46px"></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="label">Kamera</div>
+  </div>
+
+  <!-- EDITOR -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="appbar">
+        <span style="font-size:15px">←</span>
+        <div style="flex:1"><h2 style="font-size:14px">Sesuaikan Sudut</h2></div>
+        <span style="color:var(--sky);font-size:12px;font-weight:600">✓ Selesai</span>
+      </div>
+      <div class="editorwrap">
+        <div class="page-mock">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <div class="quad"><b></b><b></b><b></b><b></b></div>
+        </div>
+      </div>
+      <div class="filters">
+        <span class="chip">Asli</span>
+        <span class="chip on">Magic Color</span>
+        <span class="chip">Abu-abu</span>
+        <span class="chip">Hitam Putih</span>
+      </div>
+      <div class="actions">
+        <div class="btn">⟲ Putar</div>
+        <div class="btn">✨ Deteksi</div>
+        <div class="btn primary">Filter</div>
+      </div>
+    </div></div>
+    <div class="label">Editor · Crop &amp; Filter</div>
+  </div>
+
+  <!-- REVIEW -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="appbar">
+        <span style="font-size:15px">←</span>
+        <div style="flex:1"><h2 style="font-size:14px">3 Halaman</h2></div>
+      </div>
+      <div class="body" style="gap:9px">
+        <div class="thumbs">
+          <div class="thumb2"><i></i><i></i><i></i><i></i><i></i><i></i><span>1</span></div>
+          <div class="thumb2 dark"><i></i><i></i><i></i><i></i><i></i><span>2</span></div>
+          <div class="thumb2"><i></i><i></i><i></i><i></i><i></i><i></i><span>3</span></div>
+          <div class="thumb2" style="background:#0f172a1a;border:1.5px dashed #ffffff26;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:20px">+</div>
+        </div>
+      </div>
+      <div class="actions" style="padding-top:12px;border-top:1px solid #ffffff0f">
+        <div class="btn primary">▤ PDF</div>
+        <div class="btn">▦ OCR</div>
+        <div class="btn" style="flex:0 0 46px">+</div>
+      </div>
+    </div></div>
+    <div class="label">Review · Export</div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>Status implementasi:</strong> kode sumber lengkap ada di <code>app/src/main/java/com/cscanner/app/</code> —
+  <code>MainActivity.kt</code> (navigasi), <code>ui/screen/</code> (4 layar di atas),
+  <code>imaging/</code> (crop + filter), <code>pdf/</code> (PDF + MediaStore export),
+  <code>ocr/</code> (ML Kit offline).<br>
+  <strong>Belum bisa dibuild di mesin ini</strong> karena JDK &amp; Android SDK belum terpasang —
+  buka folder proyek di Android Studio untuk sync &amp; run.
+</footer>
+
+</body>
+</html>
