@@ -302,10 +302,21 @@ class ScannerViewModel(app: Application) : AndroidViewModel(app) {
                         sb.append(recognized)
                     }
                     sb.toString()
-                }.getOrDefault("")
+                }.getOrElse { e ->
+                    // Jangan telan error: OCR yang gagal diam-diam tampak seperti
+                    // "tidak ada teks" dan menyembunyikan bug sungguhan.
+                    android.util.Log.e("CScanner", "OCR gagal", e)
+                    _ui.update {
+                        it.copy(busy = false, ocrText = null, message = "OCR gagal: ${e.message ?: e::class.simpleName}")
+                    }
+                    return@withContext null
+                }
             }
-            _ui.update { it.copy(busy = false, ocrText = text) }
-            onDone(text)
+            _ui.update { it.copy(busy = false) }
+            if (text != null) {
+                _ui.update { it.copy(ocrText = text) }
+                onDone(text)
+            }
         }
     }
 

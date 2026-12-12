@@ -6,9 +6,11 @@ import androidx.compose.ui.geometry.Offset
 /**
  * Lightweight edge/document detector.
  *
- * Strategy: downscale → convert to luminance → Sobel gradient magnitude →
- * project gradients onto the four image edges to find the strongest border lines.
- * That gives a decent auto-crop box without shipping OpenCV.
+ * Strategy: downscale → luminance → Sobel gradient magnitude → pick the
+ * strongest corner inside each quadrant, scored by gradient strength times
+ * squared distance from the centre. That finds four independent corners, so a
+ * tilted document yields a quad instead of an axis-aligned rectangle.
+ * No OpenCV needed.
  */
 object EdgeDetector {
 
@@ -45,45 +47,54 @@ object EdgeDetector {
         }
         if (maxGrad <= 0f) return null
 
-        // Sum gradient energy along rows/columns to find document borders.
-        val colEnergy = FloatArray(w)
-        val rowEnergy = FloatArray(h)
-        for (y in 1 until h - 1) for (x in 1 until w - 1) {
-            val g = grad[y * w + x]
-            colEnergy[x] += g
-            rowEnergy[y] += g
+        // Cari satu sudut per kuadran: skor = gradien * jarak-kuadrat ke pusat.
+        // Proyeksi baris/kolom hanya bisa menghasilkan persegi tegak-aligned,
+        // sehingga dokumen yang difoto miring tidak pernah terdeteksi benar.
+        // Faktor jarak membuat sisi lurus yang panjang kalah oleh titik sudut.
+        val cx = w / 2f
+        val cy = h / 2f
+        val diag = (if (w > h) w else h).toFloat()
+        val diag2 = diag * diag
+
+        fun quadrantCorner(x0: Int, x1: Int, y0: Int, y1: Int): Offset? {
+            var bestScore = 0f
+            var bx = -1
+            var by = -1
+            for (y in y0.coerceAtLeast(1) until y1.coerceAtMost(h - 1)) {
+                for (x in x0.coerceAtLeast(1) until x1.coerceAtMost(w - 1)) {
+                    val g = grad[y * w + x]
+                    if (g <= 0f) continue
+                    val dx = x - cx
+                    val dy = y - cy
+                    val score = g * (dx * dx + dy * dy) / diag2
+                    if (score > bestScore) {
+                        bestScore = score
+                        bx = x
+                        by = y
+                    }
+                }
+            }
+            if (bx < 0) return null
+            return Offset(bx.toFloat() / w, by.toFloat() / h)
         }
 
-        val left = strongestPeak(colEnergy, 0.05f, 0.40f) ?: return null
-        val right = strongestPeak(colEnergy, 0.60f, 0.95f) ?: return null
-        val top = strongestPeak(rowEnergy, 0.05f, 0.40f) ?: return null
-        val bottom = strongestPeak(rowEnergy, 0.60f, 0.95f) ?: return null
+        val midX = w / 2
+        val midY = h / 2
+        val tl = quadrantCorner(0, midX, 0, midY) ?: return null
+        val tr = quadrantCorner(midX, w, 0, midY) ?: return null
+        val br = quadrantCorner(midX, w, midY, h) ?: return null
+        val bl = quadrantCorner(0, midX, midY, h) ?: return null
 
-        if (right - left < w * 0.25f || bottom - top < h * 0.25f) return null
+        val quad = listOf(tl, tr, br, bl)
+
+        // Tolak deteksi yang terlalu kecil atau tidak membentuk segi empat wajar.
+        val spanX = (quad.maxOf { it.x } - quad.minOf { it.x })
+        val spanY = (quad.maxOf { it.y } - quad.minOf { it.y })
+        if (spanX < 0.25f || spanY < 0.25f) return null
 
         val pad = 0.01f
-        return listOf(
-            Offset((left / w).coerceIn(pad, 1f - pad), (top / h).coerceIn(pad, 1f - pad)),
-            Offset((right / w).coerceIn(pad, 1f - pad), (top / h).coerceIn(pad, 1f - pad)),
-            Offset((right / w).coerceIn(pad, 1f - pad), (bottom / h).coerceIn(pad, 1f - pad)),
-            Offset((left / w).coerceIn(pad, 1f - pad), (bottom / h).coerceIn(pad, 1f - pad)),
-        )
-    }
-
-    /** Finds the index of the maximum energy within [from, to] (normalized range). */
-    private fun strongestPeak(energy: FloatArray, from: Float, to: Float): Float? {
-        val n = energy.size
-        val start = (from * n).toInt().coerceIn(0, n - 1)
-        val end = (to * n).toInt().coerceIn(0, n - 1)
-        if (end <= start) return null
-        var bestIdx = start
-        var best = energy[start]
-        for (i in start..end) {
-            if (energy[i] > best) {
-                best = energy[i]
-                bestIdx = i
-            }
+        return quad.map {
+            Offset(it.x.coerceIn(pad, 1f - pad), it.y.coerceIn(pad, 1f - pad))
         }
-        return if (best <= 0f) null else bestIdx.toFloat()
     }
 }

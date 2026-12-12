@@ -83,13 +83,14 @@ dependencies {
     implementation(libs.androidx.exifinterface)
 
     // OCR — bundled, 100% offline
-    implementation(libs.mlkit.text.recognition) {
-        // Exclude only the telemetry backend, never com.google.firebase:
-        // ML Kit's MlKitInitProvider needs firebase-components (ComponentDiscovery)
-        // and the app crashes at launch without it.
-        // Network access is blocked by stripping the INTERNET permission in the manifest.
-        exclude(group = "com.google.android.datatransport")
-    }
+    implementation(libs.mlkit.text.recognition)
+
+    // ML Kit needs the datatransport classes at runtime even though it never
+    // uses them for us: InputImage.fromBitmap() resolves CCTDestination
+    // eagerly and throws NoClassDefFoundError if it is excluded.
+    // Do NOT exclude com.google.android.datatransport or com.google.firebase.
+    // Network access is blocked by stripping the INTERNET permission in the
+    // manifest (tools:node="remove"), which is where it belongs.
 
     testImplementation(libs.junit)
 }
